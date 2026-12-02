@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Escáner de Acceso</title>
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <style>
+        body { font-family: sans-serif; text-align: center; padding: 20px; background: #f4f6f9; }
+        #reader { width: 100%; max-width: 350px; margin: 20px auto; background: white; padding: 10px; border-radius: 8px; }
+        .btn { padding: 10px 20px; background: #0078d4; color: white; border: none; border-radius: 5px; cursor: pointer; margin-top: 15px; }
+    </style>
+</head>
+<body>
+    <h2>Control de Asistencia QR</h2>
+    <div id="reader"></div>
+    <h3 id="resultado">Apunta la cámara al código QR...</h3>
+    <button class="btn" onclick="location.reload()">Escanear siguiente</button>
+
+    <script>
+        function onScanSuccess(decodedText) {
+            html5QrcodeScanner.clear();
+            fetch(`/escanear/?token=${decodedText}`, { method: "POST" })
+                .then(res => res.json())
+                .then(data => {
+                    if(data.acceso) {
+                        document.getElementById("resultado").innerText = `✅ ${data.alumno} - ${data.estado} (${data.hora})`;
+                    } else {
+                        document.getElementById("resultado").innerText = `❌ Error: ${data.detail}`;
+                    }
+                })
+                .catch(err => {
+                    document.getElementById("resultado").innerText = "❌ Error de conexión con el servidor";
+                });
+        }
+        let html5QrcodeScanner = new Html5QrcodeScanner("reader", { fps: 10, qrbox: 250 });
+        html5QrcodeScanner.render(onScanSuccess);
+    </script>
+</body>
+</html>
